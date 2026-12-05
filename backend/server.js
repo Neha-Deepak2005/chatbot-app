@@ -23,6 +23,20 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/admin', require('./routes/admin'));
 
+// TEMPORARY: remove after debugging
+app.get('/debug-ai', async (req, res) => {
+  try {
+    const r = await fetch(process.env.OPENAI_BASE_URL + 'chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.OPENAI_API_KEY },
+      body: JSON.stringify({ model: process.env.OPENAI_MODEL, messages: [{ role: 'user', content: 'Say hi' }] }),
+    });
+    res.type('text').send(r.status + '\n' + (await r.text()));
+  } catch (e) {
+    res.type('text').send('fetch failed: ' + e.message);
+  }
+});
+
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
