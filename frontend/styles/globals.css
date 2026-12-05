@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-violet-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100; }
+.dot { @apply inline-block h-2 w-2 rounded-full animate-bounce; }
