@@ -6,6 +6,11 @@ const client = new OpenAI({
   baseURL: process.env.OPENAI_BASE_URL || undefined,
 });
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+console.log('AI config:', {
+  baseURL: JSON.stringify(process.env.OPENAI_BASE_URL),
+  model: JSON.stringify(MODEL),
+  keyLength: (process.env.OPENAI_API_KEY || '').length,
+});
 
 const TONES = {
   casual: 'friendly, relaxed and conversational',

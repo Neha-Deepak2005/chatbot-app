@@ -20,7 +20,7 @@ module.exports = (io) => {
   io.on('connection', (socket) => {
     let lastSent = 0;
 
-    socket.on('chat:send', async ({ conversationId, text } = {}, ack = () => {}) => {
+    socket.on('chat:send', async ({ conversationId, text } = {}, ack = () => { }) => {
       // Simple per-socket rate limit: one message every 1.5 seconds
       if (Date.now() - lastSent < 1500) return ack({ error: 'Slow down a little' });
       lastSent = Date.now();
@@ -54,7 +54,7 @@ module.exports = (io) => {
         await convo.save();
         socket.emit('chat:done', { conversationId, message: convo.messages[convo.messages.length - 1] });
       } catch (err) {
-        console.error('chat:send failed', err.message);
+        console.error('chat:send failed', err.status, JSON.stringify(err.error), err.message);
         socket.emit('chat:error', {
           conversationId,
           error: err.name === 'AbortError' ? 'The AI took too long. Try again.' : 'Could not get a reply. Try again.',
