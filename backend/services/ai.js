@@ -31,9 +31,10 @@ function systemPrompt({ botName, category, bot }) {
 }
 
 // Streams a reply. Calls onChunk(text) for each piece and resolves with the full text.
-exports.streamReply = async ({ history, category, botName, bot, onChunk, timeoutMs = 45000 }) => {
+exports.streamReply = async ({ history, category, botName, bot, onChunk, timeoutMs = 90000 }) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const t0 = Date.now();
   try {
     const stream = await client.chat.completions.create(
       {
@@ -46,10 +47,12 @@ exports.streamReply = async ({ history, category, botName, bot, onChunk, timeout
       },
       { signal: controller.signal }
     );
+    console.log('AI stream opened after', Date.now() - t0, 'ms');
     let full = '';
     for await (const part of stream) {
       const delta = part.choices[0]?.delta?.content || '';
       if (delta) {
+        if (!full) console.log('first chunk after', Date.now() - t0, 'ms');
         full += delta;
         onChunk(delta);
       }
